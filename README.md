@@ -25,7 +25,7 @@ The additional commands defined by the BF-27 standard extend the functionality o
 
 ### Additional Commands
 
-The interpreter implements 5 additional commands beyond the original 8 BrainFuck commands:
+The interpreter implements 6 additional commands beyond the original 8 BrainFuck commands:
 
 - `@`: Exit the program immediately.
 - `#`: Output the integer value of the byte at the data pointer.
