@@ -1,15 +1,14 @@
 // Main entry point for the BrainFuck interpreter program
 
-#include "main.hpp"
+#include "bf.hpp"
 
 #include <iostream>
 #include <vector>
 #include <string>
+#include <cstdlib>
 
 namespace bf {
-    class Interpreter {
-    public:
-        void run(const std::string& code) {
+    [[ noreturn ]] void Interpreter::run(const std::string& code) {
             std::vector<unsigned char> tape(30000, 0);
             size_t ptr = 0;
             for (size_t i = 0; i < code.size(); ++i) {
@@ -43,7 +42,6 @@ namespace bf {
                 }
             }
         }
-    };
 }
 
 int main(int argc, char* argv[]) {
@@ -57,7 +55,7 @@ int main(int argc, char* argv[]) {
     FILE* file = fopen(argv[1], "r");
     if (!file) {
         std::cerr << "Error: Could not open file " << argv[1] << std::endl;
-        return 1;
+        return EXIT_FAILURE;
     }
 
     // Read the file contents into a string
@@ -71,5 +69,5 @@ int main(int argc, char* argv[]) {
     bf::Interpreter interpreter;
     interpreter.run(code);
 
-    return 0;
+    return EXIT_SUCCESS;
 }

@@ -4,6 +4,6 @@
 namespace bf {
     class Interpreter {
     public:
-        void run(const std::string& code);
+        [[ noreturn ]] void run(const std::string& code);
     };
 }
