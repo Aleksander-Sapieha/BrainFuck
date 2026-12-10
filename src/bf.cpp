@@ -1,4 +1,9 @@
+// bf.cpp
 // Main entry point for the BrainFuck interpreter program, implemented in C++ with no standard library or other dependencies.
+// Provides low-level system call wrappers and basic I/O functions for the BrainFuck interpreter.
+// Author: Aleksander Sapieha
+// Contact: sourceguy68@gmail.com
+
 
 #define EXIT_SUCCESS 0
 #define EXIT_FAILURE 1
@@ -37,7 +42,7 @@ namespace syscalls{
             : "rcx", "r11", "memory"
         );
         return ret;
-    }
+    } // syscall3
 
     long syscall4(
         long number,
@@ -55,7 +60,7 @@ namespace syscalls{
             : "rcx", "r11", "memory"
         );
         return ret;
-    }
+    } // syscall4
 
     long syscall5(
         long number,
@@ -76,25 +81,25 @@ namespace syscalls{
             : "rcx", "r11", "memory"
         );
         return ret;
-    }
-}
+    } // syscall5
+} // namespace syscalls
 
 namespace bfio{
     void write(char* b) {
         syscalls::syscall3(1, 1, (long)b, 1);
-    }
+    } // write
 
     void writeerr(char* b) {
         syscalls::syscall3(2, 2, (long)b, 1);
-    }
+    } // writeerr
 
     void in(byte* b) {
         syscalls::syscall3(0, 0, (long)b, 1);
-    }
+    } // in
 
     void exit(int status) {
         syscalls::syscall1(60, status);
-    }
+    } // exit
 
     void to_string(int value, char* buffer) {
         if (value == 0) {
@@ -118,53 +123,39 @@ namespace bfio{
             buffer[j] = tmp;
         }
         buffer[pos] = '\0';
-    }
+    } // to_string
 
     size_t strlen(const char* str) {
         size_t len = 0;
         while (str[len] != '\0') ++len;
         return len;
-    }
+    } // strlen
 
     int fgetc(FILE* file) {
         return syscalls::syscall3(0, 0, (long)file, 1);
-    }
+    } // fgetc
 
     FILE* fopen(const char* pathname, const char* mode) {
         return (FILE*)syscalls::syscall4(2, 2, (long)pathname, (long)mode, 0);
-    }
+    } // fopen
 
     void fclose(FILE* file) {
         syscalls::syscall1(3, (long)file);
-    }
+    } // fclose
 
     void* realloc(void* ptr, size_t size) {
         return (void*)syscalls::syscall3(9, (long)ptr, size, 0);
-    }
+    } // realloc
 
     void* malloc(size_t size) {
         return (void*)syscalls::syscall3(9, 0, size, 0);
-    }
-}
+    } // malloc
+} // namespace bfio
 
-namespace bf {
-    template<typename T>
-    class vector{
-    private:
-        T* data;
-        size_t sz;
-    public:
-        vector(size_t n, T value) : sz(n) {
-            data = new T[n];
-            for (size_t i = 0; i < n; ++i) data[i] = value;
-        }
-        ~vector() { delete[] data; }
-        T& operator[](size_t index) { return data[index]; }
-        const T& operator[](size_t index) const { return data[index]; }
-        size_t size() const { return sz; }
-    };
+namespace bf { // BrainFuck interpreter namespace
     void run(const char* code) {
-            bf::vector<unsigned char> tape(30000, 0);
+            unsigned char tape[30000];
+            for (size_t i = 0; i < 30000; ++i) tape[i] = 0;
             size_t ptr = 0;
             for (size_t i = 0; code[i] != '\0'; ++i) {
                 switch (code[i]) {
@@ -250,7 +241,7 @@ namespace bf {
                 }
             }
         }
-}
+} // namespace bf
 
 int main(int argc, char* argv[]) {
     // Check if a file was provided
@@ -285,4 +276,22 @@ int main(int argc, char* argv[]) {
     bf::run(code);
 
     return EXIT_SUCCESS;
-}
+} // main
+
+asm (
+    ".text\n"
+    ".global _start\n"
+    ".type _start, @function\n"
+    "_start:\n"
+    "xor %ebp, %ebp\n"
+    "mov (%rsp), %rdi\n"
+    "lea 8(%rsp), %rsi\n"
+    "lea 8(%rsi,%rdi,8), %rdx\n"
+    "and $-16, %rsp\n"
+    "call main\n"
+    "mov %eax, %edi\n"
+    "mov $60, %eax\n"
+    "syscall\n"
+    "ud2\n"
+    ".size _start, .-_start\n"
+);
