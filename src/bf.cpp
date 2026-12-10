@@ -4,14 +4,15 @@
 // Author: Aleksander Sapieha
 // Contact: sourceguy68@gmail.com
 
-
 #define EXIT_SUCCESS 0
 #define EXIT_FAILURE 1
+
 typedef unsigned char byte;
 typedef unsigned int uint;
 typedef unsigned long size_t;
 
 namespace syscalls{
+
     long syscall1(
         long number,
         long arg1
@@ -24,7 +25,8 @@ namespace syscalls{
             : "rcx", "r11", "memory"
         );
         return ret;
-    }
+    } // syscall1
+
     long syscall3(
         long number,
         long arg1,
@@ -105,6 +107,7 @@ namespace syscalls{
 } // namespace syscalls
 
 namespace bfio{
+
     size_t strlen(const char* str) {
         size_t len = 0;
         while (str[len] != '\0') ++len;
@@ -140,21 +143,27 @@ namespace bfio{
     } // exit
 
     void to_string(int value, char* buffer) {
+
         if (value == 0) {
             buffer[0] = '0';
             buffer[1] = '\0';
             return;
         }
+
         int pos = 0;
+
         if (value < 0) {
             buffer[pos++] = '-';
             value = -value;
         }
+
         int start = pos;
+
         while (value > 0) {
             buffer[pos++] = '0' + (value % 10);
             value /= 10;
         }
+
         for (int i = start, j = pos - 1; i < j; ++i, --j) {
             char tmp = buffer[i];
             buffer[i] = buffer[j];
@@ -166,6 +175,7 @@ namespace bfio{
 } // namespace bfio
 
 namespace bf { // BrainFuck interpreter namespace
+    
     void run(const char* code) {
             unsigned char tape[30000];
             for (size_t i = 0; i < 30000; ++i) tape[i] = 0;
