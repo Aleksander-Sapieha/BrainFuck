@@ -1,13 +1,15 @@
+// bf.cpp
 // Main entry point for the BrainFuck interpreter program, implemented in C++ with no standard library or other dependencies.
+// Provides low-level system call wrappers and basic I/O functions for the BrainFuck interpreter.
+// Author: Aleksander Sapieha
+// Contact: sourceguy68@gmail.com
+
 
 #define EXIT_SUCCESS 0
 #define EXIT_FAILURE 1
-#define EOF -1
-
 typedef unsigned char byte;
 typedef unsigned int uint;
 typedef unsigned long size_t;
-typedef struct _FILE FILE;
 
 namespace syscalls{
     long syscall1(
@@ -37,7 +39,7 @@ namespace syscalls{
             : "rcx", "r11", "memory"
         );
         return ret;
-    }
+    } // syscall3
 
     long syscall4(
         long number,
@@ -55,7 +57,7 @@ namespace syscalls{
             : "rcx", "r11", "memory"
         );
         return ret;
-    }
+    } // syscall4
 
     long syscall5(
         long number,
@@ -76,25 +78,66 @@ namespace syscalls{
             : "rcx", "r11", "memory"
         );
         return ret;
+    } // syscall5
+
+    long syscall6(
+        long number,
+        long arg1,
+        long arg2,
+        long arg3,
+        long arg4,
+        long arg5,
+        long arg6
+    ) {
+        long ret;
+        register long arg4_reg asm("r10") = arg4;
+        register long arg5_reg asm("r8") = arg5;
+        register long arg6_reg asm("r9") = arg6;
+        asm volatile (
+            "syscall"
+            : "=a"(ret)
+            : "0"(number), "D"(arg1), "S"(arg2), "d"(arg3),
+              "r"(arg4_reg), "r"(arg5_reg), "r"(arg6_reg)
+            : "rcx", "r11", "memory"
+        );
+        return ret;
     }
-}
+} // namespace syscalls
 
 namespace bfio{
-    void write(char* b) {
-        syscalls::syscall3(1, 1, (long)b, 1);
+    size_t strlen(const char* str) {
+        size_t len = 0;
+        while (str[len] != '\0') ++len;
+        return len;
+    } // strlen
+
+    void write_all(int fd, const char* b, size_t length) {
+        while (length > 0) {
+            long written = syscalls::syscall3(1, fd, (long)b, length);
+            if (written == -4) continue;
+            if (written <= 0) {
+                syscalls::syscall1(60, EXIT_FAILURE);
+            }
+            b += written;
+            length -= written;
+        }
     }
 
-    void writeerr(char* b) {
-        syscalls::syscall3(2, 2, (long)b, 1);
-    }
+    void write(const char* b) {
+        write_all(1, b, strlen(b));
+    } // write
+
+    void writeerr(const char* b) {
+        write_all(2, b, strlen(b));
+    } // writeerr
 
     void in(byte* b) {
         syscalls::syscall3(0, 0, (long)b, 1);
-    }
+    } // in
 
     void exit(int status) {
         syscalls::syscall1(60, status);
-    }
+    } // exit
 
     void to_string(int value, char* buffer) {
         if (value == 0) {
@@ -118,53 +161,14 @@ namespace bfio{
             buffer[j] = tmp;
         }
         buffer[pos] = '\0';
-    }
+    } // to_string
 
-    size_t strlen(const char* str) {
-        size_t len = 0;
-        while (str[len] != '\0') ++len;
-        return len;
-    }
+} // namespace bfio
 
-    int fgetc(FILE* file) {
-        return syscalls::syscall3(0, 0, (long)file, 1);
-    }
-
-    FILE* fopen(const char* pathname, const char* mode) {
-        return (FILE*)syscalls::syscall4(2, 2, (long)pathname, (long)mode, 0);
-    }
-
-    void fclose(FILE* file) {
-        syscalls::syscall1(3, (long)file);
-    }
-
-    void* realloc(void* ptr, size_t size) {
-        return (void*)syscalls::syscall3(9, (long)ptr, size, 0);
-    }
-
-    void* malloc(size_t size) {
-        return (void*)syscalls::syscall3(9, 0, size, 0);
-    }
-}
-
-namespace bf {
-    template<typename T>
-    class vector{
-    private:
-        T* data;
-        size_t sz;
-    public:
-        vector(size_t n, T value) : sz(n) {
-            data = new T[n];
-            for (size_t i = 0; i < n; ++i) data[i] = value;
-        }
-        ~vector() { delete[] data; }
-        T& operator[](size_t index) { return data[index]; }
-        const T& operator[](size_t index) const { return data[index]; }
-        size_t size() const { return sz; }
-    };
+namespace bf { // BrainFuck interpreter namespace
     void run(const char* code) {
-            bf::vector<unsigned char> tape(30000, 0);
+            unsigned char tape[30000];
+            for (size_t i = 0; i < 30000; ++i) tape[i] = 0;
             size_t ptr = 0;
             for (size_t i = 0; code[i] != '\0'; ++i) {
                 switch (code[i]) {
@@ -172,7 +176,7 @@ namespace bf {
                     case '<': --ptr; break;
                     case '+': ++tape[ptr]; break;
                     case '-': --tape[ptr]; break;
-                    case '.': bfio::write((char*)&tape[ptr]); break;
+                    case '.': bfio::write_all(1, (char*)&tape[ptr], 1); break;
                     case ',': bfio::in(&tape[ptr]); break;
                     case '@': bfio::exit(EXIT_SUCCESS); break;
                     case '#': {
@@ -250,7 +254,7 @@ namespace bf {
                 }
             }
         }
-}
+} // namespace bf
 
 int main(int argc, char* argv[]) {
     // Check if a file was provided
@@ -262,27 +266,80 @@ int main(int argc, char* argv[]) {
     }
 
     // Open the BrainFuck file
-    FILE* file = bfio::fopen(argv[1], "r");
-    if (!file) {
-        bfio::writeerr((char*)"Error: Could not open file ");
+    long file;
+    do {
+        file = syscalls::syscall3(2, (long)argv[1], 0, 0);
+    } while (file == -4);
+    if (file < 0) {
+        bfio::writeerr("Error: Could not open file ");
         bfio::writeerr(argv[1]);
-        bfio::writeerr((char*)"\n") ;
+        bfio::writeerr("\n");
         return EXIT_FAILURE;
     }
 
-    // Read the file contents into a string
-    char* code = (char*)bfio::malloc(1);
-    char c;
-    while ((c = bfio::fgetc(file)) != EOF) {
-        size_t len = bfio::strlen(code);
-        code = (char*)bfio::realloc(code, len + 2);
-        code[len] = c;
-        code[len + 1] = '\0';
+    size_t capacity = 4096;
+    long mapping = syscalls::syscall6(9, 0, capacity, 3, 0x22, -1, 0);
+    if (mapping < 0) {
+        bfio::writeerr("Error: Could not allocate memory for file\n");
+        syscalls::syscall1(3, file);
+        return EXIT_FAILURE;
     }
-    bfio::fclose(file);
-
-    
+    char* code = (char*)mapping;
+    size_t len = 0;
+    while (true) {
+        if (len == capacity - 1) {
+            if (capacity > (~size_t(0)) / 2) {
+                bfio::writeerr("Error: File is too large\n");
+                syscalls::syscall1(3, file);
+                syscalls::syscall3(11, (long)code, capacity, 0);
+                return EXIT_FAILURE;
+            }
+            size_t new_capacity = capacity * 2;
+            long resized = syscalls::syscall4(25, (long)code, capacity, new_capacity, 1);
+            if (resized < 0) {
+                bfio::writeerr("Error: Could not allocate memory for file\n");
+                syscalls::syscall1(3, file);
+                syscalls::syscall3(11, (long)code, capacity, 0);
+                return EXIT_FAILURE;
+            }
+            code = (char*)resized;
+            capacity = new_capacity;
+        }
+        long count = syscalls::syscall3(0, file, (long)(code + len), capacity - len - 1);
+        if (count == -4) continue;
+        if (count < 0) {
+            bfio::writeerr("Error: Could not read file ");
+            bfio::writeerr(argv[1]);
+            bfio::writeerr("\n");
+            syscalls::syscall1(3, file);
+            syscalls::syscall3(11, (long)code, capacity, 0);
+            return EXIT_FAILURE;
+        }
+        if (count == 0) break;
+        len += count;
+    }
+    code[len] = '\0';
+    syscalls::syscall1(3, file);
     bf::run(code);
+    syscalls::syscall3(11, (long)code, capacity, 0);
 
     return EXIT_SUCCESS;
-}
+} // main
+
+asm (
+    ".text\n"
+    ".global _start\n"
+    ".type _start, @function\n"
+    "_start:\n"
+    "xor %ebp, %ebp\n"
+    "mov (%rsp), %rdi\n"
+    "lea 8(%rsp), %rsi\n"
+    "lea 8(%rsi,%rdi,8), %rdx\n"
+    "and $-16, %rsp\n"
+    "call main\n"
+    "mov %eax, %edi\n"
+    "mov $60, %eax\n"
+    "syscall\n"
+    "ud2\n"
+    ".size _start, .-_start\n"
+);
