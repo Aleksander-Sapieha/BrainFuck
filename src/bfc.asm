@@ -4,7 +4,7 @@
 ; Assembler: NASM
 ; Architecture: x86-64 Linux
 ; Description: Brainfuck compiler. Emits a static x86-64 ELF executable.
-; Usage: brainfuck <source.bf> <output>
+; Usage: brainfuck [-std=27] <source.bf> <output>
 ; Build: nasm -f elf64 bfc.asm -o bfc.o && ld bfc.o -o bfc
 ; Edits:
 ;  10th december 2026 (Aleksander Sapieha)
@@ -21,8 +21,10 @@
 
 section .data
 
-usage      db "Usage: brainfuck <source.bf> <output>", 10
+usage      db "Usage: brainfuck [-std=27] [--] <source.bf> <output>", 10
 usage_len  equ $ - usage
+err_std    db "brainfuck: unsupported standard (expected 27)", 10
+err_std_len equ $ - err_std
 err_br     db "brainfuck: unmatched bracket", 10
 err_br_len equ $ - err_br
 err_io     db "brainfuck: cannot open/read/write file", 10
@@ -81,6 +83,8 @@ t_epilogue_len equ $ - t_epilogue
 
 section .bss
 
+src_path resq 1
+out_path resq 1
 src     resb MAX_SRC + 1        ; NUL-terminated source
 lstack  resq 65536              ; open-bracket positions
 outbuf  resb 2*1024*1024        ; generated code (<= 20 bytes per command)
@@ -89,12 +93,61 @@ section .text
 global _start
 
 _start:
-    cmp qword [rsp], 3
-    jb  .usage
+    mov r8d, 1                  ; argv index
+    xor r9d, r9d                ; options ended by --
+.arg:
+    cmp r8, [rsp]
+    jae .args_done
+    mov rdi, [rsp + r8*8 + 8]
+    inc r8
+    test r9d, r9d
+    jnz .positional
+    cmp byte [rdi], '-'
+    jne .positional
+    cmp byte [rdi+1], 0
+    je .positional
+    cmp byte [rdi+1], '-'
+    jne .std_option
+    cmp byte [rdi+2], 0
+    jne .usage
+    mov r9d, 1
+    jmp .arg
+.std_option:
+    cmp byte [rdi+1], 's'
+    jne .usage
+    cmp byte [rdi+2], 't'
+    jne .usage
+    cmp byte [rdi+3], 'd'
+    jne .usage
+    cmp byte [rdi+4], '='
+    jne .usage
+    ; BF-27 is the default and currently the only supported standard.
+    cmp byte [rdi+5], '2'
+    jne .standard
+    cmp byte [rdi+6], '7'
+    jne .standard
+    cmp byte [rdi+7], 0
+    jne .standard
+    jmp .arg
+.positional:
+    cmp qword [src_path], 0
+    jne .output_arg
+    mov [src_path], rdi
+    jmp .arg
+.output_arg:
+    cmp qword [out_path], 0
+    jne .usage
+    mov [out_path], rdi
+    jmp .arg
+.args_done:
+    cmp qword [src_path], 0
+    je .usage
+    cmp qword [out_path], 0
+    je .usage
 
     ; read the whole source file
     mov eax, 2                  ; sys_open
-    mov rdi, [rsp+16]
+    mov rdi, [src_path]
     xor esi, esi                ; O_RDONLY
     xor edx, edx
     syscall
@@ -215,7 +268,7 @@ _start:
 
     ; write output: open(path, O_WRONLY|O_CREAT|O_TRUNC, 0755)
     mov eax, 2
-    mov rdi, [rsp+24]
+    mov rdi, [out_path]
     mov esi, 0x241
     mov edx, 0o755
     syscall
@@ -267,6 +320,10 @@ _start:
 .usage:
     lea rsi, [usage]
     mov edx, usage_len
+    jmp .fail
+.standard:
+    lea rsi, [err_std]
+    mov edx, err_std_len
     jmp .fail
 .bracket:
     lea rsi, [err_br]
