@@ -2,11 +2,8 @@
 
 ## BF-27 Standard
 
-The BrainFuck interpreter implemented in this repository adheres to the BF-27 standard, which defines the behavior of the 14 commands in the BrainFuck language.
+The BrainFuck compiler implemented in this repository adheres to the BF-27 standard, which defines the behavior of the 8 original commands in the BrainFuck language.
 
-### Commands
-
-The 14 commands include the original 8 BrainFuck commands (`>`, `<`, `+`, `-`, `.`, `,`, `[`, `]`) as well as additional commands defined by the BF-27 standard to extend the language's functionality.
 
 ### Original 8 Commands
 
@@ -20,16 +17,3 @@ The original 8 BrainFuck commands are as follows:
 - `,`: Input a byte and store it at the data pointer.
 - `[`: Jump forward past the matching `]` if the byte at the data pointer is zero.
 - `]`: Jump backward to the matching `[` if the byte at the data pointer is nonzero.
-
-The additional commands defined by the BF-27 standard extend the functionality of the BrainFuck language.
-
-### Additional Commands
-
-The interpreter implements 6 additional commands beyond the original 8 BrainFuck commands:
-
-- `@`: Exit the program immediately.
-- `#`: Output the integer value of the byte at the data pointer.
-- `?`: Set the byte at the data pointer to zero.
-- `!`: Exit the program with a failure status.
-- `j` followed immediately by a nonnegative decimal number: Move the data pointer forward by that many cells (for example `j23`). A missing number or a jump outside the tape is an error.
-- `h` followed immediately by a nonnegative decimal number: Move the data pointer backward by that many cells (for example, `h5`). A missing number or a jump outside the tape is an error.
