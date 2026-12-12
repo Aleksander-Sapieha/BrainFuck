@@ -4,7 +4,7 @@
 ; Assembler: NASM
 ; Architecture: x86-64 Linux
 ; Description: Brainfuck compiler. Emits a static x86-64 ELF executable.
-; Usage: bfc <source.bf> <output>
+; Usage: brainfuck <source.bf> <output>
 ; Build: nasm -f elf64 bfc.asm -o bfc.o && ld bfc.o -o bfc
 ; Edits:
 ;  10th december 2026 (Aleksander Sapieha)
@@ -21,11 +21,11 @@
 
 section .data
 
-usage      db "Usage: bfc <source.bf> <output>", 10
+usage      db "Usage: brainfuck <source.bf> <output>", 10
 usage_len  equ $ - usage
-err_br     db "bfc: unmatched bracket", 10
+err_br     db "brainfuck: unmatched bracket", 10
 err_br_len equ $ - err_br
-err_io     db "bfc: cannot open/read/write file", 10
+err_io     db "brainfuck: cannot open/read/write file", 10
 err_io_len equ $ - err_io
 
 ; ELF header + 2 program headers (patched with the final size before writing)
