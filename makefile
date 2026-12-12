@@ -1,8 +1,9 @@
-all: linux windows
+all: linux
 
 linux:
 	@mkdir -p build
-	@g++ -std=c++26 -nostdlib -nostartfiles -o build/brainfuck src/bf.cpp
+	@nasm -f elf64 -o build/brainfuck.o src/bfc.asm
+	@ld -o build/brainfuck build/brainfuck.o
 
 install: linux
 	@install -m 755 build/brainfuck /usr/local/bin/brainfuck
