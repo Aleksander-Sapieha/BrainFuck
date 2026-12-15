@@ -1,0 +1,303 @@
+
+build/brainfuck.o:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000000000 <_start>:
+   0:	41 b8 01 00 00 00    	mov    $0x1,%r8d
+   6:	45 31 c9             	xor    %r9d,%r9d
+
+0000000000000009 <_start.arg>:
+   9:	4c 3b 04 24          	cmp    (%rsp),%r8
+   d:	0f 83 af 00 00 00    	jae    c2 <_start.args_done>
+  13:	4a 8b 7c c4 08       	mov    0x8(%rsp,%r8,8),%rdi
+  18:	49 ff c0             	inc    %r8
+  1b:	45 85 c9             	test   %r9d,%r9d
+  1e:	75 6e                	jne    8e <_start.positional>
+  20:	80 3f 2d             	cmpb   $0x2d,(%rdi)
+  23:	75 69                	jne    8e <_start.positional>
+  25:	80 7f 01 00          	cmpb   $0x0,0x1(%rdi)
+  29:	74 63                	je     8e <_start.positional>
+  2b:	80 7f 01 2d          	cmpb   $0x2d,0x1(%rdi)
+  2f:	75 12                	jne    43 <_start.std_option>
+  31:	80 7f 02 00          	cmpb   $0x0,0x2(%rdi)
+  35:	0f 85 f0 02 00 00    	jne    32b <_start.usage>
+  3b:	41 b9 01 00 00 00    	mov    $0x1,%r9d
+  41:	eb c6                	jmp    9 <_start.arg>
+
+0000000000000043 <_start.std_option>:
+  43:	80 7f 01 73          	cmpb   $0x73,0x1(%rdi)
+  47:	0f 85 de 02 00 00    	jne    32b <_start.usage>
+  4d:	80 7f 02 74          	cmpb   $0x74,0x2(%rdi)
+  51:	0f 85 d4 02 00 00    	jne    32b <_start.usage>
+  57:	80 7f 03 64          	cmpb   $0x64,0x3(%rdi)
+  5b:	0f 85 ca 02 00 00    	jne    32b <_start.usage>
+  61:	80 7f 04 3d          	cmpb   $0x3d,0x4(%rdi)
+  65:	0f 85 c0 02 00 00    	jne    32b <_start.usage>
+  6b:	80 7f 05 32          	cmpb   $0x32,0x5(%rdi)
+  6f:	0f 85 c5 02 00 00    	jne    33a <_start.standard>
+  75:	80 7f 06 37          	cmpb   $0x37,0x6(%rdi)
+  79:	0f 85 bb 02 00 00    	jne    33a <_start.standard>
+  7f:	80 7f 07 00          	cmpb   $0x0,0x7(%rdi)
+  83:	0f 85 b1 02 00 00    	jne    33a <_start.standard>
+  89:	e9 7b ff ff ff       	jmp    9 <_start.arg>
+
+000000000000008e <_start.positional>:
+  8e:	48 83 3c 25 00 00 00 	cmpq   $0x0,0x0
+  95:	00 00 
+  97:	75 0d                	jne    a6 <_start.output_arg>
+  99:	48 89 3c 25 00 00 00 	mov    %rdi,0x0
+  a0:	00 
+  a1:	e9 63 ff ff ff       	jmp    9 <_start.arg>
+
+00000000000000a6 <_start.output_arg>:
+  a6:	48 83 3c 25 00 00 00 	cmpq   $0x0,0x0
+  ad:	00 00 
+  af:	0f 85 76 02 00 00    	jne    32b <_start.usage>
+  b5:	48 89 3c 25 00 00 00 	mov    %rdi,0x0
+  bc:	00 
+  bd:	e9 47 ff ff ff       	jmp    9 <_start.arg>
+
+00000000000000c2 <_start.args_done>:
+  c2:	48 83 3c 25 00 00 00 	cmpq   $0x0,0x0
+  c9:	00 00 
+  cb:	0f 84 5a 02 00 00    	je     32b <_start.usage>
+  d1:	48 83 3c 25 00 00 00 	cmpq   $0x0,0x0
+  d8:	00 00 
+  da:	0f 84 4b 02 00 00    	je     32b <_start.usage>
+  e0:	b8 02 00 00 00       	mov    $0x2,%eax
+  e5:	48 8b 3c 25 00 00 00 	mov    0x0,%rdi
+  ec:	00 
+  ed:	31 f6                	xor    %esi,%esi
+  ef:	31 d2                	xor    %edx,%edx
+  f1:	0f 05                	syscall
+  f3:	48 85 c0             	test   %rax,%rax
+  f6:	0f 88 5c 02 00 00    	js     358 <_start.io>
+  fc:	48 89 c3             	mov    %rax,%rbx
+  ff:	45 31 ff             	xor    %r15d,%r15d
+
+0000000000000102 <_start.read>:
+ 102:	31 c0                	xor    %eax,%eax
+ 104:	48 89 df             	mov    %rbx,%rdi
+ 107:	49 8d b7 00 00 00 00 	lea    0x0(%r15),%rsi
+ 10e:	ba ff ff 00 00       	mov    $0xffff,%edx
+ 113:	4c 29 fa             	sub    %r15,%rdx
+ 116:	74 18                	je     130 <_start.read_done>
+ 118:	0f 05                	syscall
+ 11a:	48 83 f8 fc          	cmp    $0xfffffffffffffffc,%rax
+ 11e:	74 e2                	je     102 <_start.read>
+ 120:	48 85 c0             	test   %rax,%rax
+ 123:	0f 88 2f 02 00 00    	js     358 <_start.io>
+ 129:	74 05                	je     130 <_start.read_done>
+ 12b:	49 01 c7             	add    %rax,%r15
+ 12e:	eb d2                	jmp    102 <_start.read>
+
+0000000000000130 <_start.read_done>:
+ 130:	b8 03 00 00 00       	mov    $0x3,%eax
+ 135:	48 89 df             	mov    %rbx,%rdi
+ 138:	0f 05                	syscall
+ 13a:	4c 8d 34 25 00 00 00 	lea    0x0,%r14
+ 141:	00 
+ 142:	41 bc b0 00 00 00    	mov    $0xb0,%r12d
+ 148:	48 8d 34 25 00 00 00 	lea    0x0,%rsi
+ 14f:	00 
+ 150:	b9 05 00 00 00       	mov    $0x5,%ecx
+ 155:	e8 23 02 00 00       	call   37d <emit>
+ 15a:	45 31 ed             	xor    %r13d,%r13d
+ 15d:	31 db                	xor    %ebx,%ebx
+
+000000000000015f <_start.next>:
+ 15f:	4c 39 fb             	cmp    %r15,%rbx
+ 162:	0f 83 02 01 00 00    	jae    26a <_start.done>
+ 168:	0f b6 83 00 00 00 00 	movzbl 0x0(%rbx),%eax
+ 16f:	48 ff c3             	inc    %rbx
+ 172:	3c 2b                	cmp    $0x2b,%al
+ 174:	74 22                	je     198 <_start.c_inc>
+ 176:	3c 2d                	cmp    $0x2d,%al
+ 178:	74 2d                	je     1a7 <_start.c_dec>
+ 17a:	3c 3e                	cmp    $0x3e,%al
+ 17c:	74 38                	je     1b6 <_start.c_right>
+ 17e:	3c 3c                	cmp    $0x3c,%al
+ 180:	74 43                	je     1c5 <_start.c_left>
+ 182:	3c 2e                	cmp    $0x2e,%al
+ 184:	74 4e                	je     1d4 <_start.c_put>
+ 186:	3c 2c                	cmp    $0x2c,%al
+ 188:	74 59                	je     1e3 <_start.c_get>
+ 18a:	3c 5b                	cmp    $0x5b,%al
+ 18c:	74 6c                	je     1fa <_start.c_open>
+ 18e:	3c 5d                	cmp    $0x5d,%al
+ 190:	0f 84 93 00 00 00    	je     229 <_start.c_close>
+ 196:	eb c7                	jmp    15f <_start.next>
+
+0000000000000198 <_start.c_inc>:
+ 198:	48 8d 34 25 00 00 00 	lea    0x0,%rsi
+ 19f:	00 
+ 1a0:	b9 02 00 00 00       	mov    $0x2,%ecx
+ 1a5:	eb 49                	jmp    1f0 <_start.simple>
+
+00000000000001a7 <_start.c_dec>:
+ 1a7:	48 8d 34 25 00 00 00 	lea    0x0,%rsi
+ 1ae:	00 
+ 1af:	b9 02 00 00 00       	mov    $0x2,%ecx
+ 1b4:	eb 3a                	jmp    1f0 <_start.simple>
+
+00000000000001b6 <_start.c_right>:
+ 1b6:	48 8d 34 25 00 00 00 	lea    0x0,%rsi
+ 1bd:	00 
+ 1be:	b9 03 00 00 00       	mov    $0x3,%ecx
+ 1c3:	eb 2b                	jmp    1f0 <_start.simple>
+
+00000000000001c5 <_start.c_left>:
+ 1c5:	48 8d 34 25 00 00 00 	lea    0x0,%rsi
+ 1cc:	00 
+ 1cd:	b9 03 00 00 00       	mov    $0x3,%ecx
+ 1d2:	eb 1c                	jmp    1f0 <_start.simple>
+
+00000000000001d4 <_start.c_put>:
+ 1d4:	48 8d 34 25 00 00 00 	lea    0x0,%rsi
+ 1db:	00 
+ 1dc:	b9 14 00 00 00       	mov    $0x14,%ecx
+ 1e1:	eb 0d                	jmp    1f0 <_start.simple>
+
+00000000000001e3 <_start.c_get>:
+ 1e3:	48 8d 34 25 00 00 00 	lea    0x0,%rsi
+ 1ea:	00 
+ 1eb:	b9 14 00 00 00       	mov    $0x14,%ecx
+
+00000000000001f0 <_start.simple>:
+ 1f0:	e8 88 01 00 00       	call   37d <emit>
+ 1f5:	e9 65 ff ff ff       	jmp    15f <_start.next>
+
+00000000000001fa <_start.c_open>:
+ 1fa:	49 81 fd 00 00 01 00 	cmp    $0x10000,%r13
+ 201:	0f 83 42 01 00 00    	jae    349 <_start.bracket>
+ 207:	48 8d 34 25 00 00 00 	lea    0x0,%rsi
+ 20e:	00 
+ 20f:	b9 09 00 00 00       	mov    $0x9,%ecx
+ 214:	e8 64 01 00 00       	call   37d <emit>
+ 219:	4e 89 24 ed 00 00 00 	mov    %r12,0x0(,%r13,8)
+ 220:	00 
+ 221:	49 ff c5             	inc    %r13
+ 224:	e9 36 ff ff ff       	jmp    15f <_start.next>
+
+0000000000000229 <_start.c_close>:
+ 229:	4d 85 ed             	test   %r13,%r13
+ 22c:	0f 84 17 01 00 00    	je     349 <_start.bracket>
+ 232:	49 ff cd             	dec    %r13
+ 235:	4a 8b 2c ed 00 00 00 	mov    0x0(,%r13,8),%rbp
+ 23c:	00 
+ 23d:	48 8d 34 25 00 00 00 	lea    0x0,%rsi
+ 244:	00 
+ 245:	b9 09 00 00 00       	mov    $0x9,%ecx
+ 24a:	e8 2e 01 00 00       	call   37d <emit>
+ 24f:	48 89 e8             	mov    %rbp,%rax
+ 252:	4c 29 e0             	sub    %r12,%rax
+ 255:	43 89 44 26 fc       	mov    %eax,-0x4(%r14,%r12,1)
+ 25a:	4c 89 e0             	mov    %r12,%rax
+ 25d:	48 29 e8             	sub    %rbp,%rax
+ 260:	41 89 44 2e fc       	mov    %eax,-0x4(%r14,%rbp,1)
+ 265:	e9 f5 fe ff ff       	jmp    15f <_start.next>
+
+000000000000026a <_start.done>:
+ 26a:	4d 85 ed             	test   %r13,%r13
+ 26d:	0f 85 d6 00 00 00    	jne    349 <_start.bracket>
+ 273:	48 8d 34 25 00 00 00 	lea    0x0,%rsi
+ 27a:	00 
+ 27b:	b9 09 00 00 00       	mov    $0x9,%ecx
+ 280:	e8 f8 00 00 00       	call   37d <emit>
+ 285:	4c 89 24 25 00 00 00 	mov    %r12,0x0
+ 28c:	00 
+ 28d:	4c 89 24 25 00 00 00 	mov    %r12,0x0
+ 294:	00 
+ 295:	b8 02 00 00 00       	mov    $0x2,%eax
+ 29a:	48 8b 3c 25 00 00 00 	mov    0x0,%rdi
+ 2a1:	00 
+ 2a2:	be 41 02 00 00       	mov    $0x241,%esi
+ 2a7:	ba ed 01 00 00       	mov    $0x1ed,%edx
+ 2ac:	0f 05                	syscall
+ 2ae:	48 85 c0             	test   %rax,%rax
+ 2b1:	0f 88 a1 00 00 00    	js     358 <_start.io>
+ 2b7:	48 89 c3             	mov    %rax,%rbx
+ 2ba:	48 31 ed             	xor    %rbp,%rbp
+
+00000000000002bd <_start.write_header>:
+ 2bd:	48 81 fd b0 00 00 00 	cmp    $0xb0,%rbp
+ 2c4:	73 29                	jae    2ef <_start.header_written>
+ 2c6:	b8 01 00 00 00       	mov    $0x1,%eax
+ 2cb:	48 89 df             	mov    %rbx,%rdi
+ 2ce:	48 8d b5 00 00 00 00 	lea    0x0(%rbp),%rsi
+ 2d5:	ba b0 00 00 00       	mov    $0xb0,%edx
+ 2da:	48 29 ea             	sub    %rbp,%rdx
+ 2dd:	0f 05                	syscall
+ 2df:	48 83 f8 fc          	cmp    $0xfffffffffffffffc,%rax
+ 2e3:	74 d8                	je     2bd <_start.write_header>
+ 2e5:	48 85 c0             	test   %rax,%rax
+ 2e8:	7e 6e                	jle    358 <_start.io>
+ 2ea:	48 01 c5             	add    %rax,%rbp
+ 2ed:	eb ce                	jmp    2bd <_start.write_header>
+
+00000000000002ef <_start.header_written>:
+ 2ef:	bd b0 00 00 00       	mov    $0xb0,%ebp
+
+00000000000002f4 <_start.write>:
+ 2f4:	4c 39 e5             	cmp    %r12,%rbp
+ 2f7:	73 24                	jae    31d <_start.written>
+ 2f9:	b8 01 00 00 00       	mov    $0x1,%eax
+ 2fe:	48 89 df             	mov    %rbx,%rdi
+ 301:	49 8d 34 2e          	lea    (%r14,%rbp,1),%rsi
+ 305:	4c 89 e2             	mov    %r12,%rdx
+ 308:	48 29 ea             	sub    %rbp,%rdx
+ 30b:	0f 05                	syscall
+ 30d:	48 83 f8 fc          	cmp    $0xfffffffffffffffc,%rax
+ 311:	74 e1                	je     2f4 <_start.write>
+ 313:	48 85 c0             	test   %rax,%rax
+ 316:	7e 40                	jle    358 <_start.io>
+ 318:	48 01 c5             	add    %rax,%rbp
+ 31b:	eb d7                	jmp    2f4 <_start.write>
+
+000000000000031d <_start.written>:
+ 31d:	b8 03 00 00 00       	mov    $0x3,%eax
+ 322:	48 89 df             	mov    %rbx,%rdi
+ 325:	0f 05                	syscall
+ 327:	31 ff                	xor    %edi,%edi
+ 329:	eb 4b                	jmp    376 <_start.exit>
+
+000000000000032b <_start.usage>:
+ 32b:	48 8d 34 25 00 00 00 	lea    0x0,%rsi
+ 332:	00 
+ 333:	ba 35 00 00 00       	mov    $0x35,%edx
+ 338:	eb 2b                	jmp    365 <_start.fail>
+
+000000000000033a <_start.standard>:
+ 33a:	48 8d 34 25 00 00 00 	lea    0x0,%rsi
+ 341:	00 
+ 342:	ba 2e 00 00 00       	mov    $0x2e,%edx
+ 347:	eb 1c                	jmp    365 <_start.fail>
+
+0000000000000349 <_start.bracket>:
+ 349:	48 8d 34 25 00 00 00 	lea    0x0,%rsi
+ 350:	00 
+ 351:	ba 1d 00 00 00       	mov    $0x1d,%edx
+ 356:	eb 0d                	jmp    365 <_start.fail>
+
+0000000000000358 <_start.io>:
+ 358:	48 8d 34 25 00 00 00 	lea    0x0,%rsi
+ 35f:	00 
+ 360:	ba 27 00 00 00       	mov    $0x27,%edx
+
+0000000000000365 <_start.fail>:
+ 365:	b8 01 00 00 00       	mov    $0x1,%eax
+ 36a:	bf 02 00 00 00       	mov    $0x2,%edi
+ 36f:	0f 05                	syscall
+ 371:	bf 01 00 00 00       	mov    $0x1,%edi
+
+0000000000000376 <_start.exit>:
+ 376:	b8 3c 00 00 00       	mov    $0x3c,%eax
+ 37b:	0f 05                	syscall
+
+000000000000037d <emit>:
+ 37d:	4b 8d 3c 26          	lea    (%r14,%r12,1),%rdi
+ 381:	49 01 cc             	add    %rcx,%r12
+ 384:	f3 a4                	rep movsb %ds:(%rsi),%es:(%rdi)
+ 386:	c3                   	ret

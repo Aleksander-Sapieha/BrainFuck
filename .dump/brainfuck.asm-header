@@ -1,0 +1,11 @@
+
+build/brainfuck.o:     file format elf64-x86-64
+
+Sections:
+Idx Name          Size      VMA               LMA               File off  Algn
+  0 .data         000001a9  0000000000000000  0000000000000000  00000240  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+  1 .bss          00290010  0000000000000000  0000000000000000  000003f0  2**2
+                  ALLOC
+  2 .text         00000387  0000000000000000  0000000000000000  000003f0  2**4
+                  CONTENTS, ALLOC, LOAD, RELOC, READONLY, CODE
