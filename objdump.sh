@@ -1,3 +1,4 @@
+rm -rf .dump
 mkdir -p .dump
 objdump -D build/brainfuck.o >> .dump/brainfuck.asm-decompiled
 objdump -S build/brainfuck.o >> .dump/brainfuck.asm-source
